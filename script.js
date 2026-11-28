@@ -17,58 +17,53 @@ const feelsLike = document.getElementById("feels-like");
 
 const forecastSection = document.getElementById("forecast-section");
 const forecastContainer = document.getElementById("forecast-container");
-// ===== 2. Mock data (TEMPORARY - will be replaced by real API) =====
-const mockWeather = {
-  name: "Colombo",
-  sys: { country: "LK" },
-  weather: [{ main: "Clouds", description: "broken clouds", icon: "04d" }],
-  main: { temp: 28.4, feels_like: 32.1, humidity: 78, pressure: 1010 },
-  wind: { speed: 4.1 },
+// ===== 2. API settings =====
+const API_KEY = "9dbaa241d662f08068d8f6ea86757e9a";
+const BASE_URL = "https://api.openweathermap.org/data/2.5";
+
+// ===== 3. Weather icons =====
+const ICON_BASE =
+  "https://cdn.jsdelivr.net/npm/@bybas/weather-icons@2.0.0/production/fill/all";
+
+const iconMap = {
+  "01d": "clear-day",
+  "01n": "clear-night",
+  "02d": "partly-cloudy-day",
+  "02n": "partly-cloudy-night",
+  "03d": "cloudy",
+  "03n": "cloudy",
+  "04d": "overcast",
+  "04n": "overcast",
+  "09d": "drizzle",
+  "09n": "drizzle",
+  "10d": "rain",
+  "10n": "rain",
+  "11d": "thunderstorms",
+  "11n": "thunderstorms",
+  "13d": "snow",
+  "13n": "snow",
+  "50d": "mist",
+  "50n": "mist",
 };
 
-const mockForecast = {
-  list: [
-    {
-      dt: 1795942800,
-      dt_txt: "2026-11-29 09:00:00",
-      main: { temp: 27.2 },
-      weather: [{ description: "few clouds", icon: "02d" }],
-    },
-    {
-      dt: 1795953600,
-      dt_txt: "2026-11-29 12:00:00",
-      main: { temp: 29.1 },
-      weather: [{ description: "light rain", icon: "10d" }],
-    },
-    {
-      dt: 1796040000,
-      dt_txt: "2026-11-30 12:00:00",
-      main: { temp: 30.4 },
-      weather: [{ description: "clear sky", icon: "01d" }],
-    },
-    {
-      dt: 1796126400,
-      dt_txt: "2026-12-01 12:00:00",
-      main: { temp: 28.7 },
-      weather: [{ description: "scattered clouds", icon: "03d" }],
-    },
-    {
-      dt: 1796212800,
-      dt_txt: "2026-12-02 12:00:00",
-      main: { temp: 27.9 },
-      weather: [{ description: "moderate rain", icon: "10d" }],
-    },
-    {
-      dt: 1796299200,
-      dt_txt: "2026-12-03 12:00:00",
-      main: { temp: 29.5 },
-      weather: [{ description: "thunderstorm", icon: "11d" }],
-    },
-  ],
-};
-// ===== 3. Helper: build icon URL =====
-function getIconUrl(iconCode) {
+function getOwmIconUrl(iconCode) {
   return `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+}
+
+function setWeatherIcon(img, iconCode, altText) {
+  const name = iconMap[iconCode];
+
+  img.alt = altText;
+  img.onerror = function () {
+    img.onerror = null;
+    img.src = getOwmIconUrl(iconCode);
+  };
+
+  if (name) {
+    img.src = `${ICON_BASE}/${name}.svg`;
+  } else {
+    img.src = getOwmIconUrl(iconCode);
+  }
 }
 // ===== 4. Show current weather =====
 function displayWeather(data) {
@@ -81,8 +76,7 @@ function displayWeather(data) {
     day: "numeric",
   });
 
-  weatherIcon.src = getIconUrl(current.icon);
-  weatherIcon.alt = current.description;
+  setWeatherIcon(weatherIcon, current.icon, current.description);
 
   temperature.textContent = `${Math.round(data.main.temp)}°C`;
   description.textContent = current.description;
@@ -93,7 +87,9 @@ function displayWeather(data) {
   feelsLike.textContent = `${Math.round(data.main.feels_like)}°C`;
 
   weatherCard.classList.remove("hidden");
-} // ===== 5. Show 5-day forecast =====
+}
+
+// ===== 5. Show 5-day forecast =====
 function displayForecast(data) {
   const dailyItems = data.list.filter(function (item) {
     return item.dt_txt.includes("12:00:00");
@@ -110,8 +106,7 @@ function displayForecast(data) {
     });
 
     const icon = document.createElement("img");
-    icon.src = getIconUrl(item.weather[0].icon);
-    icon.alt = item.weather[0].description;
+    setWeatherIcon(icon, item.weather[0].icon, item.weather[0].description);
 
     const temp = document.createElement("p");
     temp.className = "forecast-temp";
@@ -138,77 +133,95 @@ function displayForecast(data) {
 }
 // ===== UI helpers =====
 function showLoading() {
-    loading.classList.remove("hidden");
-    errorMessage.classList.add("hidden");
-    weatherCard.classList.add("hidden");
-    forecastSection.classList.add("hidden");
-  }
-  
-  function hideLoading() {
-    loading.classList.add("hidden");
-  }
-  
-  function showError(message) {
-    errorMessage.textContent = message;
-    errorMessage.classList.remove("hidden");
-    document.body.className = "";
-  }
-  // ===== Dynamic background =====
+  loading.classList.remove("hidden");
+  errorMessage.classList.add("hidden");
+  weatherCard.classList.add("hidden");
+  forecastSection.classList.add("hidden");
+}
+
+function hideLoading() {
+  loading.classList.add("hidden");
+}
+
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.classList.remove("hidden");
+  document.body.className = "";
+}
+// ===== Dynamic background =====
 function setBackground(data) {
-    const main = data.weather[0].main;
-    const icon = data.weather[0].icon;
-  
-    let theme = "";
-  
-    if (icon.endsWith("n")) {
-      theme = "weather-night";
-    } else if (main === "Clear") {
-      theme = "weather-clear";
-    } else if (main === "Clouds") {
-      theme = "weather-clouds";
-    } else if (main === "Rain" || main === "Drizzle" || main === "Thunderstorm") {
-      theme = "weather-rain";
-    } else if (main === "Snow") {
-      theme = "weather-snow";
-    }
-  
-    document.body.className = theme;
+  const main = data.weather[0].main;
+  const icon = data.weather[0].icon;
+
+  let theme = "";
+
+  if (icon.endsWith("n")) {
+    theme = "weather-night";
+  } else if (main === "Clear") {
+    theme = "weather-clear";
+  } else if (main === "Clouds") {
+    theme = "weather-clouds";
+  } else if (main === "Rain" || main === "Drizzle" || main === "Thunderstorm") {
+    theme = "weather-rain";
+  } else if (main === "Snow") {
+    theme = "weather-snow";
   }
-  // ===== Get weather data (MOCK - will be replaced by real API) =====
-function wait(ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, ms);
-    });
+
+  document.body.className = theme;
+}
+
+// ===== Get data from the API =====
+async function getJson(url) {
+  let response;
+
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw new Error("Network error. Please check your internet connection.");
   }
-  
-  async function fetchWeatherData(city) {
-    await wait(1000);
-  
-    if (city.toLowerCase() === "xyz") {
-      throw new Error("City not found. Please check the spelling.");
-    }
-  
-    return { weather: mockWeather, forecast: mockForecast };
+
+  if (response.status === 404) {
+    throw new Error("City not found. Please check the spelling.");
   }
+  if (response.status === 401) {
+    throw new Error(
+      "Invalid API key. A new key can take up to 2 hours to activate."
+    );
+  }
+  if (!response.ok) {
+    throw new Error("Something went wrong. Please try again.");
+  }
+
+  return response.json();
+}
+
+async function fetchWeatherData(city) {
+  const query = `q=${encodeURIComponent(city)}&units=metric&appid=${API_KEY}`;
+
+  const weather = await getJson(`${BASE_URL}/weather?${query}`);
+  const forecast = await getJson(`${BASE_URL}/forecast?${query}`);
+
+  return { weather: weather, forecast: forecast };
+}
 // ===== 6. Search =====
 searchForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-  
-    const city = cityInput.value.trim();
-    if (city === "") {
-      return;
-    }
-  
-    showLoading();
-  
-    try {
-      const data = await fetchWeatherData(city);
-      displayWeather(data.weather);
-      displayForecast(data.forecast);
-      setBackground(data.weather);
-    } catch (error) {
-      showError(error.message);
-    } finally {
-      hideLoading();
-    }
-  });
+  event.preventDefault();
+
+  const city = cityInput.value.trim();
+  if (city === "") {
+    return;
+  }
+
+  showLoading();
+
+  try {
+    const data = await fetchWeatherData(city);
+    displayWeather(data.weather);
+    displayForecast(data.forecast);
+    setBackground(data.weather);
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    hideLoading();
+  }
+});

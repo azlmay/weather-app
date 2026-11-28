@@ -3,7 +3,7 @@
 A live weather app that shows the current weather and a 5-day forecast
 for any city in the world, using the OpenWeatherMap API.
 
-**Live Demo:** _coming soon_
+**Live Demo:** [azlmay.github.io/weather-app](https://azlmay.github.io/weather-app/)
 
 ![Weather Now - live weather](screenshot/1.png)
 

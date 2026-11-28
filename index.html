@@ -36,7 +36,17 @@
         <p>Loading weather...</p>
       </div>
 
-      <p id="error-message" class="hidden"></p>
+      <div id="error-message" class="hidden">
+        <img
+          class="error-icon"
+          src="https://cdn.jsdelivr.net/npm/@bybas/weather-icons@2.0.0/production/fill/all/not-available.svg"
+          alt=""
+          onerror="this.remove()"
+        />
+        <h3>Oops!</h3>
+        <p id="error-text"></p>
+        <p class="error-hint">Try a city like London, Tokyo or Colombo.</p>
+      </div>
 
       <section id="weather-card" class="hidden">
         <h2 id="city-name"></h2>

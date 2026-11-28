@@ -3,7 +3,7 @@ const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("error-message");
-
+const errorText = document.getElementById("error-text");
 const weatherCard = document.getElementById("weather-card");
 const cityName = document.getElementById("city-name");
 const weatherDate = document.getElementById("weather-date");
@@ -144,9 +144,9 @@ function hideLoading() {
 }
 
 function showError(message) {
-  errorMessage.textContent = message;
+  errorText.textContent = message;
   errorMessage.classList.remove("hidden");
-  document.body.className = "";
+  document.body.className = "weather-error";
 }
 // ===== Dynamic background =====
 function setBackground(data) {
